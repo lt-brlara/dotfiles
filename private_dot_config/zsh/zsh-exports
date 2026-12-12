@@ -10,21 +10,6 @@ export XDG_RUNTIME_DIR=/run/user/$UID
 # Redundant for clarity
 export ZDOTDIR=$XDG_CONFIG_HOME/zsh/
 
-# PATH priority for brew
-export PATH=/opt/homebrew/bin:$PATH
-export PATH=/usr/local/bin/brew:$PATH
-
-# Path modifications
-export PATH="$PATH:$(go env GOPATH)/bin"
-export PATH=/usr/local/sbin:$PATH
-export PATH=/opt/homebrew/bin:$PATH
-export PATH=/usr/local/bin/brew:$PATH
-export PATH=/opt/nvim/bin:$PATH
-export PATH=$HOME/.local/bin:$PATH
-
-# Rust
-export PATH=$HOME/.cargo/bin:$PATH
-
 export PYENV_ROOT="$HOME/.pyenv"
 
 # vim config
@@ -45,7 +30,6 @@ export OBSIDIAN_DIR=$HOME/Documents/Obsidian
 # NPM config
 export NPM_CONFIG_USERCONFIG=$XDG_CONFIG_HOME/npm/npmrc
 
-export PATH=$PATH:$XDG_DATA_HOME/npm/bin
 
 # GnuPG home
 export GNUPGHOME=$XDG_DATA_HOME/gnupg
