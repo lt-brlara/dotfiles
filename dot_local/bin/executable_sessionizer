@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# sessionizer: pick a project and open it in whichever multiplexer this
+# terminal is using. The backends do the work; this only chooses one.
+#
+# Usage: sessionizer [DIR]
+#
+# Backend, first match wins:
+#   $SESSIONIZER  explicit override: tmux or rex
+#   $TMUX         inside tmux (even when tmux runs in a Rex pane)
+#   $REX_SESSION  inside Rex
+#   otherwise     tmux, which starts or attaches a server
+
+set -uo pipefail
+
+if [[ $# -eq 1 ]]; then
+    dir=$1
+else
+    dir=$(ghq list -p | fzf) || exit 0
+fi
+[[ -n $dir ]] || exit 0
+
+backend=${SESSIONIZER:-}
+if [[ -z $backend ]]; then
+    if [[ -n ${TMUX:-} ]]; then
+        backend=tmux
+    elif [[ -n ${REX_SESSION:-} ]]; then
+        backend=rex
+    else
+        backend=tmux
+    fi
+fi
+
+case $backend in
+    tmux) exec tmux-sessionizer "$dir" ;;
+    rex)  exec rex-sessionizer "$dir" ;;
+    *)
+        printf 'sessionizer: unknown backend %q (want tmux or rex)\n' "$backend" >&2
+        exit 2
+        ;;
+esac

@@ -34,12 +34,8 @@ function pyenv() {
 
 # Keybind functions
 
-# Rex manages its own sessions, so ^f picks a Rex session there.
-if [[ -n "$REX_SESSION" ]]; then
-  bindkey -s ^f "rex-sessionizer\n"
-else
-  bindkey -s ^f "tmux-sessionizer\n"
-fi
+# sessionizer picks tmux or Rex itself when it runs.
+bindkey -s ^f "sessionizer\n"
 
 zle -N quick_select_history{,}
 bindkey ^r quick_select_history
