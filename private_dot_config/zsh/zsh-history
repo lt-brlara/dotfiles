@@ -3,9 +3,11 @@ HISTSIZE=5000                 # lines kept in memory
 SAVEHIST=5000                 # lines saved to disk
 
 # One-time move from the pre-XDG location; a no-op once HISTFILE exists.
+# Shells starting together can race here: -n never clobbers a file that
+# already arrived, and the loser's error is dropped.
 if [[ ! -e $HISTFILE ]]; then
     mkdir -p "${HISTFILE:h}"
-    [[ -f $HOME/.zsh_history ]] && mv "$HOME/.zsh_history" "$HISTFILE"
+    [[ -f $HOME/.zsh_history ]] && mv -n "$HOME/.zsh_history" "$HISTFILE" 2>/dev/null
 fi
 
 setopt hist_ignore_all_dups   # drop older duplicates of a new entry
