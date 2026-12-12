@@ -1,4 +1,4 @@
- if [[ -z "$TMUX" ]] ;then
+ if [[ -z "$TMUX" && -z "$REX_SESSION" ]] ;then # skip inside tmux and Rex
      ID="$( tmux ls | grep -vm1 attached | cut -d: -f1 )" # get the id of a deattached session
      if [[ -z "$ID" ]] ;then # if not available attach to a new one
          reset
