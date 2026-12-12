@@ -1,0 +1,16 @@
+# Completion setup. Sourced last so plugins have already extended fpath.
+
+brew_site_functions="${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh/site-functions"
+[[ -d $brew_site_functions ]] && fpath=($brew_site_functions $fpath)
+unset brew_site_functions
+
+# Rebuild the dump (and run the security audit) at most once a day;
+# otherwise load the cached dump with -C, which skips both.
+autoload -Uz compinit
+stale_dump=( $ZDOTDIR/.zcompdump(N.mh+24) )
+if (( ${#stale_dump} )); then
+  compinit
+else
+  compinit -C
+fi
+unset stale_dump

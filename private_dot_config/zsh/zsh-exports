@@ -14,14 +14,6 @@ export ZDOTDIR=$XDG_CONFIG_HOME/zsh/
 export PATH=/opt/homebrew/bin:$PATH
 export PATH=/usr/local/bin/brew:$PATH
 
-if type brew &>/dev/null
-then
-  FPATH="$(brew --prefix)/share/zsh/site-functions:${FPATH}"
-
-  autoload -Uz compinit
-  compinit
-fi
-
 # Path modifications
 export PATH="$PATH:$(go env GOPATH)/bin"
 export PATH=/usr/local/sbin:$PATH
