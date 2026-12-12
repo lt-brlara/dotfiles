@@ -1,0 +1,4 @@
+# Targets that used to be managed; chezmoi apply deletes them.
+.zshrc
+.config/zsh/zshrc
+.config/git/gitignore_global
