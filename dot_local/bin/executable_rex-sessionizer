@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# rex-sessionizer: the Rex counterpart of tmux-sessionizer.
+#
+# Pick a ghq repo (or pass a directory), reuse the Rex session labelled after
+# it or create one rooted there, then switch the Rex app to that session.
+#
+# Usage: rex-sessionizer [--popup] [DIR]
+#   --popup  running in a floating pane that closes on exit; pause on errors
+#            so they can be read.
+#
+# Known limitation: switching the app's session from a terminal is a client
+# action, which Rex.app only accepts with Remote Control turned on
+# (Settings > Rex Server). Without it, the session is still found or created
+# and this script says how to reach it.
+
+set -uo pipefail
+
+popup=false
+if [[ ${1:-} == --popup ]]; then
+    popup=true
+    shift
+fi
+
+fail() {
+    printf 'rex-sessionizer: %s\n' "$*" >&2
+    if $popup; then
+        read -rsn1 -p 'Press any key to close.' </dev/tty
+    fi
+    exit 1
+}
+
+if [[ $# -eq 1 ]]; then
+    selected=$1
+else
+    selected=$(ghq list -p | fzf)
+fi
+
+if [[ -z $selected ]]; then
+    exit 0
+fi
+
+[[ -d $selected ]] || fail "not a directory: $selected"
+selected=$(cd -- "$selected" && pwd)
+selected_name=$(basename "$selected" | tr . _)
+
+# Reuse the session with this label, like `tmux has-session -t=NAME`.
+session_id=$(rex ls --json |
+    jq -r --arg name "$selected_name" \
+        'first(.sessions[] | select(.label == $name) | .session_id) // empty') ||
+    fail "could not list Rex sessions"
+
+if [[ -z $session_id ]]; then
+    session_id=$(rex new "$selected_name" -c "$selected" --json | jq -er '.session_id') ||
+        fail "could not create session $selected_name"
+fi
+
+# Prefer the app showing the session we were run from; otherwise let rex pick
+# the only connected app.
+client_args=()
+if [[ -n ${REX_SESSION:-} ]]; then
+    client_id=$(rex client ls -s "$REX_SESSION" --json 2>/dev/null |
+        jq -r 'first(.clients[] | select(.info.kind == "app") | .client_id) // empty')
+    [[ -n $client_id ]] && client_args=(-C "$client_id")
+fi
+
+if ! err=$(rex "${client_args[@]}" do session.select session_id="$session_id" 2>&1); then
+    fail "session '$selected_name' is ready; open it from the sidebar.
+The app didn't switch to it: ${err#Error: }"
+fi

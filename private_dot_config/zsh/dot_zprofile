@@ -1,0 +1,18 @@
+# Login-shell PATH. zsh reads this from $ZDOTDIR (set in ~/.zshenv), not ~/.zprofile.
+# Lives here, not only in zshrc/zsh-exports, so non-interactive login environments
+# (rex run tabs, Claude-launched jobs) find the same tools as an interactive shell.
+typeset -U path PATH
+
+path=(
+  $HOME/.cargo/bin
+  $HOME/.local/bin
+  /opt/nvim/bin
+  /opt/homebrew/bin
+  /opt/homebrew/sbin
+  /usr/local/sbin
+  $path
+  $HOME/go/bin
+  ${XDG_DATA_HOME:-$HOME/.local/share}/npm/bin
+  "$HOME/Library/Application Support/JetBrains/Toolbox/scripts"
+)
+export PATH
