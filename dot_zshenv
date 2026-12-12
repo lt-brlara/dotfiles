@@ -1,8 +1,11 @@
-XDG_CONFIG_HOME="$HOME/.config"
-XDG_DATA_HOME="$HOME/.local/share"
-XDG_CACHE_HOME="$HOME/.cache"
-XDG_STATE_HOME="$HOME/.local/state"
+# Read by every zsh, including non-interactive ones, so keep it to
+# environment that child processes need.
 
-ZDOTDIR="${XDG_CONFIG_HOME}/zsh"
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_CACHE_HOME="$HOME/.cache"
+export XDG_STATE_HOME="$HOME/.local/state"
 
-. "$HOME/.cargo/env"
+export ZDOTDIR="$XDG_CONFIG_HOME/zsh"
+
+[[ -f "$HOME/.cargo/env" ]] && . "$HOME/.cargo/env"
