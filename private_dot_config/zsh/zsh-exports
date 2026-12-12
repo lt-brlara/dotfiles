@@ -12,12 +12,6 @@ export ZDOTDIR=$XDG_CONFIG_HOME/zsh/
 
 export PYENV_ROOT="$HOME/.pyenv"
 
-# vim config
-export VIM_CONFIG=$HOME/.vimrc
-
-# nvim config
-export NVIM_CONFIG=$XDG_CONFIG_HOME/nvim/
-
 # GKE v1.25+ auth plugin
 export USE_GKE_GCLOUD_AUTH_PLUGIN=True
 
