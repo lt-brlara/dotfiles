@@ -17,26 +17,15 @@ function quick_select_history() {
   eval $( ([ -n "$ZSH_NAME" ] && fc -l 1 || history) | fzf +s --tac | sed -E 's/ *[0-9]*\*? *//' | sed -E 's/\\/\\\\/g')
 }
 
-function nvm() {
-    unset -f nvm
-    export NVM_DIR=~/.nvm
-    [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"  # This loads nvm
-    nvm "$@"
+# Load nvm on first use of any command it provides.
+function _load_nvm() {
+    unset -f nvm node npm _load_nvm
+    export NVM_DIR=$HOME/.nvm
+    [[ -s $NVM_DIR/nvm.sh ]] && source "$NVM_DIR/nvm.sh"
 }
- 
-function node() {
-    unset -f node
-    export NVM_DIR=~/.nvm
-    [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"  # This loads nvm
-    node "$@"
-}
- 
-function npm() {
-    unset -f npm
-    export NVM_DIR=~/.nvm
-    [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"  # This loads nvm
-    npm "$@"
-}
+function nvm()  { _load_nvm; nvm "$@" }
+function node() { _load_nvm; node "$@" }
+function npm()  { _load_nvm; npm "$@" }
 
 function pyenv() {
   eval "$( command pyenv init - )"
