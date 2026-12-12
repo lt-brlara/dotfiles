@@ -1,8 +1,12 @@
-HISTSIZE=5000               #How many lines of history to keep in memory
-HISTFILE=~/.zsh_history     #Where to save history to disk
-SAVEHIST=5000               #Number of history entries to save to disk
-HISTDUP=erase               #Erase duplicates in the history file
-setopt    appendhistory     #Append history to the history file (no overwriting)
-setopt    sharehistory      #Share history across terminals
-setopt    incappendhistory  #Immediately append to the history file, not just when a term is killed
+HISTFILE=$XDG_STATE_HOME/zsh/history
+HISTSIZE=5000                 # lines kept in memory
+SAVEHIST=5000                 # lines saved to disk
 
+# One-time move from the pre-XDG location; a no-op once HISTFILE exists.
+if [[ ! -e $HISTFILE ]]; then
+    mkdir -p "${HISTFILE:h}"
+    [[ -f $HOME/.zsh_history ]] && mv "$HOME/.zsh_history" "$HISTFILE"
+fi
+
+setopt hist_ignore_all_dups   # drop older duplicates of a new entry
+setopt share_history          # append immediately and read other shells' entries
