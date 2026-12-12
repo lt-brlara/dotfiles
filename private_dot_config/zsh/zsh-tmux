@@ -1,10 +1,11 @@
- if [[ -z "$TMUX" && -z "$REX_SESSION" ]] ;then # skip inside tmux and Rex
-     ID="$( tmux ls | grep -vm1 attached | cut -d: -f1 )" # get the id of a deattached session
-     if [[ -z "$ID" ]] ;then # if not available attach to a new one
-         reset
-         tmux new-session
-     else
-         reset
-         tmux attach-session -t "$ID" # if available attach to it
-     fi
+# Auto-attach to tmux, but only in Ghostty: that is the terminal paired
+# with tmux. Rex and other terminals bring their own sessions.
+if [[ $TERM_PROGRAM == ghostty && -z $TMUX ]] && (( $+commands[tmux] )); then
+    ID="$( tmux ls 2>/dev/null | grep -vm1 attached | cut -d: -f1 )" # first detached session
+    reset
+    if [[ -z "$ID" ]]; then
+        tmux new-session
+    else
+        tmux attach-session -t "$ID"
+    fi
 fi
