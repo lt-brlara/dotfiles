@@ -1,0 +1,15 @@
+{{ if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+
+sudo apt-get update
+
+{{ range .packages.linux.apt -}}
+sudo apt-get install {{ . | quote }} -y
+{{ end -}}
+{{ else if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# Re-runs whenever the Brewfile changes: {{ include "Brewfile" | sha256sum }}
+set -e
+brew bundle --file={{ joinPath .chezmoi.sourceDir "Brewfile" | quote }}
+{{ end -}}
+
