@@ -11,3 +11,8 @@ packages:
       - vim
       - ripgrep
       - fzf
+    # Installed per user into ~/.local from GitHub releases, so they work
+    # without root and are newer than apt's. Bump a version to reinstall.
+    release:
+      neovim: v0.13.0
+      eza: v0.23.5

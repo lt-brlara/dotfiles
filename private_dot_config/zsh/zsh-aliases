@@ -1,9 +1,13 @@
-# ls aliases
+# Each alias is set only when its tool is installed, so a machine without
+# it keeps the plain command instead of "command not found".
 
-alias ls='eza'
-alias lt='ls --icons'
-alias ll='lt -l'
-alias la='lt -la'
+# ls aliases
+if (( $+commands[eza] )); then
+    alias ls='eza'
+    alias lt='ls --icons'
+    alias ll='lt -l'
+    alias la='lt -la'
+fi
 
 # fully succumb to neovim
-alias vi="nvim"
+(( $+commands[nvim] )) && alias vi="nvim"

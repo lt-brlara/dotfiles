@@ -10,5 +10,5 @@ zsh_add_file "zsh-plugins"
 zsh_add_file "zsh-keymaps"
 zsh_add_file "zsh-completion"
 
-eval "$(direnv hook zsh)"
+(( $+commands[direnv] )) && eval "$(direnv hook zsh)"
 

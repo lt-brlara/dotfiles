@@ -1,0 +1,41 @@
+{{ if eq .chezmoi.os "linux" -}}
+#!/bin/bash
+# Installs neovim and eza into ~/.local from their GitHub releases, at the
+# versions in .chezmoidata/packages.yaml. Needs no root, so it works in
+# containers and Coder workspaces. macOS gets both from the Brewfile.
+# Versions: neovim {{ .packages.linux.release.neovim }}, eza {{ .packages.linux.release.eza }}
+set -euo pipefail
+
+case "$(uname -m)" in
+  x86_64 | amd64)  nvim_arch=x86_64; eza_arch=x86_64 ;;
+  aarch64 | arm64) nvim_arch=arm64;  eza_arch=aarch64 ;;
+  *) echo "install-user-tools: unsupported arch $(uname -m); skipping" >&2; exit 0 ;;
+esac
+
+if command -v curl >/dev/null 2>&1; then
+  fetch() { curl -fsSL "$1"; }
+elif command -v wget >/dev/null 2>&1; then
+  fetch() { wget -qO- "$1"; }
+else
+  echo "install-user-tools: need curl or wget; skipping" >&2
+  exit 0
+fi
+
+bin="$HOME/.local/bin"
+opt="$HOME/.local/opt"
+mkdir -p "$bin" "$opt"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+echo "install-user-tools: neovim {{ .packages.linux.release.neovim }}"
+fetch "https://github.com/neovim/neovim/releases/download/{{ .packages.linux.release.neovim }}/nvim-linux-${nvim_arch}.tar.gz" \
+  | tar -xz -C "$tmp"
+rm -rf "$opt/nvim"
+mv "$tmp/nvim-linux-${nvim_arch}" "$opt/nvim"
+ln -sfn "$opt/nvim/bin/nvim" "$bin/nvim"
+
+echo "install-user-tools: eza {{ .packages.linux.release.eza }}"
+fetch "https://github.com/eza-community/eza/releases/download/{{ .packages.linux.release.eza }}/eza_${eza_arch}-unknown-linux-gnu.tar.gz" \
+  | tar -xz -C "$tmp"
+install -m 0755 "$tmp/eza" "$bin/eza"
+{{ end -}}
