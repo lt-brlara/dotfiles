@@ -1,15 +1,33 @@
 {{ if eq .chezmoi.os "linux" -}}
 #!/bin/bash
+# Installs the apt packages in .chezmoidata/packages.yaml. Skips, without
+# failing chezmoi apply, on hosts with no apt or no way to become root
+# without a password prompt nobody can answer (containers, Coder workspaces).
+set -e
 
-sudo apt-get update
+if ! command -v apt-get >/dev/null 2>&1; then
+  echo "install-packages: no apt-get; skipping system packages" >&2
+  exit 0
+fi
 
-{{ range .packages.linux.apt -}}
-sudo apt-get install {{ . | quote }} -y
-{{ end -}}
+if [ "$(id -u)" -eq 0 ]; then
+  SUDO=
+elif sudo -n true 2>/dev/null || { [ -t 0 ] && command -v sudo >/dev/null 2>&1; }; then
+  SUDO=sudo
+else
+  echo "install-packages: no root access; skipping system packages" >&2
+  exit 0
+fi
+
+$SUDO apt-get update
+$SUDO env DEBIAN_FRONTEND=noninteractive apt-get install -y \
+{{- range .packages.linux.apt }}
+  {{ . | quote }} \
+{{- end }}
+
 {{ else if eq .chezmoi.os "darwin" -}}
 #!/bin/bash
 # Re-runs whenever the Brewfile changes: {{ include "Brewfile" | sha256sum }}
 set -e
 brew bundle --file={{ joinPath .chezmoi.sourceDir "Brewfile" | quote }}
 {{ end -}}
-

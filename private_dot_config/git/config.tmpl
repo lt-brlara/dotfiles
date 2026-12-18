@@ -12,7 +12,9 @@
 [user]
 
   name  = Lara, Benjamin R
+  {{- if .email }}
   email = {{ .email | quote }}
+  {{- end }}
  
 [commit]
   

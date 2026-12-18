@@ -1,4 +1,15 @@
-{{- $email := promptStringOnce . "email" "Email address" -}}
+{{- /* Email for git. Prompted once when run from a terminal; otherwise
+       (Coder, Codespaces, CI) taken from GIT_AUTHOR_EMAIL, which those
+       environments usually set, and left empty if that is unset. */ -}}
+{{- $email := env "GIT_AUTHOR_EMAIL" -}}
+{{- if hasKey . "email" -}}{{- $email = .email -}}{{- end -}}
+{{- if stdinIsATTY -}}
+{{-   $email = promptStringOnce . "email" "Email address" $email -}}
+{{- end -}}
+
+{{- /* Record the source so later chezmoi commands find a checkout made by
+       install.sh outside the default location. */ -}}
+sourceDir = {{ .chezmoi.sourceDir | quote }}
 
 [data]
     email = {{ $email | quote }}
