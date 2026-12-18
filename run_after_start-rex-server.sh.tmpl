@@ -1,0 +1,27 @@
+{{ if and (eq .chezmoi.os "linux") (eq (env "CODER") "true") -}}
+#!/bin/sh
+# Starts a persistent Rex server in Coder workspaces. This runs on every
+# apply, not once, because Coder's dotfiles module applies at each workspace
+# start and a restart ends the server. `rex server start` does nothing when
+# a server is already running. Skips, without failing chezmoi apply, when
+# Rex is missing or the server won't start.
+set -u
+
+rex="$(command -v rex 2>/dev/null || echo "$HOME/.local/bin/rex")"
+if [ ! -x "$rex" ]; then
+  echo "start-rex-server: rex is not installed; skipping" >&2
+  exit 0
+fi
+
+# The server detaches, but its output goes to a file rather than to this
+# script's stdout, so Coder's startup script never waits on an open pipe.
+log="$(mktemp)"
+trap 'rm -f "$log"' EXIT
+if "$rex" server start </dev/null >"$log" 2>&1; then
+  echo "start-rex-server: Rex server running"
+else
+  cat "$log" >&2
+  echo "start-rex-server: rex server start failed; skipping" >&2
+fi
+exit 0
+{{ end -}}

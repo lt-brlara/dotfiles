@@ -1,0 +1,29 @@
+{{ if and (eq .chezmoi.os "linux") (eq (env "CODER") "true") -}}
+#!/bin/sh
+# Installs Rex for this account into ~/.local/bin in Coder workspaces, with
+# Rex's own installer in --user mode, so it needs no root. Change the channel
+# in .chezmoidata/packages.yaml to reinstall. Skips, without failing chezmoi
+# apply, when the image already has Rex or the download fails.
+# Channel: {{ .packages.linux.rex.channel }}
+set -eu
+
+if found="$(command -v rex 2>/dev/null)" && [ "$found" != "$HOME/.local/bin/rex" ]; then
+  echo "install-rex: using $found from the image; skipping"
+  exit 0
+fi
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+url=https://pkgs.superlogical.com/rex/install.sh
+if command -v curl >/dev/null 2>&1; then
+  curl -fsSL "$url" -o "$tmp/install.sh" || { echo "install-rex: download failed; skipping" >&2; exit 0; }
+elif command -v wget >/dev/null 2>&1; then
+  wget -qO "$tmp/install.sh" "$url" || { echo "install-rex: download failed; skipping" >&2; exit 0; }
+else
+  echo "install-rex: need curl or wget; skipping" >&2
+  exit 0
+fi
+
+sh "$tmp/install.sh" --user --channel {{ .packages.linux.rex.channel | quote }} </dev/null \
+  || { echo "install-rex: Rex's installer failed; skipping" >&2; exit 0; }
+{{ end -}}

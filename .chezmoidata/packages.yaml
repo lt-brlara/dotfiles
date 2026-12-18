@@ -16,3 +16,7 @@ packages:
     release:
       neovim: v0.13.0
       eza: v0.23.5
+    # Rex, installed per user by its own installer (Coder workspaces only).
+    # stable, preview or snapshot. Change it to reinstall.
+    rex:
+      channel: stable
